@@ -1527,6 +1527,31 @@ setTimeout(function () {
     margin-top: 1.8rem;
   }
 
+  /* Cita de una cancion dentro de la carta. pre-line respeta los
+     saltos de linea tal como se pegan los versos. Mientras este vacia
+     (solo con el comentario de instrucciones) no se muestra. */
+  .carta-cita {
+    margin: 0.2rem 0 1.4rem;
+    padding: 0.6rem 0 0.6rem 1.2rem;
+    border-left: 2px solid var(--ambar);
+    color: var(--texto-suave);
+    font-style: italic;
+    line-height: 1.85;
+    white-space: pre-line;
+  }
+
+  .carta-cita:empty { display: none; }
+
+  .carta-cita-autor {
+    display: block;
+    margin-top: 0.5rem;
+    font-style: normal;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.72rem;
+    letter-spacing: 0.15em;
+    color: var(--ambar);
+  }
+
   /* ---------- Dias previos ---------- */
   .previa-zona {
     display: flex;
