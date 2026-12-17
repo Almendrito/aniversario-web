@@ -1,0 +1,76 @@
+# mantener-supabase.yml
+#
+# Que hace:
+#   Cada dos dias le hace unas consultas chicas a la base de datos de
+#   Supabase. El plan gratis pausa los proyectos con muy poca actividad
+#   durante una semana, y con la base en pausa nadie puede entrar a
+#   Mensajes (ni a Mi Semana ni a Habitos, que usan el mismo proyecto).
+#
+# Como se ejecuta:
+#   Solo, segun el horario de abajo. A mano: en GitHub, pestaña Actions >
+#   "Mantener Supabase despierto" > Run workflow.
+#
+# Que necesita:
+#   Nada secreto: usa la direccion y la clave publica que ya estan en
+#   index.html.
+#
+# Que produce:
+#   Nada. Si la base no responde, la tarea falla y GitHub manda un correo
+#   al dueño del repositorio: es el aviso de que hay que revisar el panel.
+
+name: Mantener Supabase despierto
+
+on:
+  schedule:
+    # minuto 17, hora 12 UTC (9 de la mañana en Chile en verano), cada dos dias
+    - cron: "17 12 */2 * *"
+  workflow_dispatch:
+
+# Permisos minimos: leer el repositorio y volver a activar esta tarea
+permissions:
+  contents: read
+  actions: write
+
+jobs:
+  consultar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Bajar el repositorio
+        uses: actions/checkout@v4
+
+      - name: Consultar la base de datos
+        run: |
+          # Paso 1: sacar la direccion y la clave publica de index.html,
+          # para no tenerlas escritas en dos lugares
+          DIRECCION=$(grep -o 'https://[a-z]*\.supabase\.co' index.html | head -1)
+          CLAVE=$(grep -o 'sb_publishable_[A-Za-z0-9_-]*' index.html | head -1)
+
+          # Paso 2: cinco consultas separadas por unos segundos. Se lee
+          # una sola fila y se descarta: solo importa que la base trabaje.
+          CORRECTAS=0
+          for NUMERO in 1 2 3 4 5; do
+            CODIGO=$(curl --silent --max-time 30 --output /dev/null --write-out '%{http_code}' \
+              --header "apikey: $CLAVE" \
+              "$DIRECCION/rest/v1/profiles?select=id&limit=1" || true)
+            echo "consulta $NUMERO: codigo $CODIGO"
+            if [ "$CODIGO" = "200" ]; then
+              CORRECTAS=$((CORRECTAS + 1))
+            fi
+            sleep 5
+          done
+
+          # Paso 3: si ninguna resulto, fallar para que GitHub avise
+          if [ "$CORRECTAS" = "0" ]; then
+            echo "::error::Supabase no responde. Revisa si el proyecto esta en pausa en supabase.com/dashboard"
+            exit 1
+          fi
+
+      - name: Evitar que GitHub desactive esta tarea
+        # GitHub apaga las tareas programadas de un repositorio publico que
+        # pasa 60 dias sin cambios. Volver a activarla lo intenta evitar.
+        if: always()
+        run: gh workflow enable mantener-supabase.yml
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}

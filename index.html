@@ -3465,6 +3465,42 @@ function usuarioAEmail(nombre) {
   return u + "@" + DOMINIO_USUARIOS;
 }
 
+/**
+ * Explica por que no se pudo hablar con el servidor de mensajes:
+ * el telefono esta sin internet, o el que no responde es el servidor
+ * (por ejemplo, Supabase pauso el proyecto por falta de uso).
+ *
+ * Retorna:
+ *   el texto listo para mostrar en la consolita
+ */
+function textoSinServidor() {
+  // navigator.onLine es false cuando el dispositivo no tiene red
+  if (navigator.onLine === false) {
+    return "> sin internet: revisa tu conexión y recarga la página";
+  }
+  return "> el canal está en pausa: recarga la página en un rato y, si sigue igual, avísale a Mateo";
+}
+
+/**
+ * Dice si una respuesta de Supabase significa que el servidor no esta
+ * disponible (y no, por ejemplo, que falte permiso).
+ *
+ * Parametros:
+ *   respuesta  lo que devuelve una consulta: trae error y status, el
+ *              codigo HTTP (0 si la consulta ni siquiera llego)
+ *
+ * Retorna:
+ *   true si el servidor no respondio o respondio con una falla propia
+ */
+function servidorNoResponde(respuesta) {
+  // Los codigos HTTP desde 500 son fallas del servidor
+  const PRIMER_CODIGO_DE_FALLA = 500;
+  if (!respuesta.error) {
+    return false;
+  }
+  return respuesta.status === 0 || respuesta.status >= PRIMER_CODIGO_DE_FALLA;
+}
+
 function mensajeError(err) {
   const m = String((err && (err.message || err.error_description)) || err || "");
   if (/Invalid login credentials/i.test(m)) return "> usuario o contraseña incorrectos";
@@ -3473,7 +3509,8 @@ function mensajeError(err) {
   if (/rate limit|too many/i.test(m)) return "> demasiados intentos: espera un momento";
   if (/no autorizada|row-level security/i.test(m)) return "> esta cuenta no tiene acceso al canal";
   if (/Could not find the (table|function)|does not exist/i.test(m)) return "> falta ejecutar supabase/schema.sql";
-  if (/Failed to fetch|NetworkError|network/i.test(m)) return "> sin conexión";
+  // "Load failed" es como lo dice Safari (iPhone)
+  if (/Failed to fetch|Load failed|NetworkError|network/i.test(m)) return textoSinServidor();
   return "> " + (m || "error desconocido");
 }
 
@@ -3691,6 +3728,8 @@ const ERROR_TABLA_NO_EXISTE = "PGRST205";
  * Casos especiales:
  *   - Sin internet o sin la libreria de Supabase: muestra "canal fuera
  *     de linea".
+ *   - Si el servidor no responde (proyecto en pausa): lo explica en vez
+ *     de mostrar un formulario que no funcionaria.
  *   - Si todavia no se ejecuta supabase/schema.sql, la seccion completa
  *     se esconde, para que nadie vea un formulario que no funciona.
  */
@@ -3713,6 +3752,13 @@ async function iniciarMensajes() {
   const prueba = await sb.from("aniversario_mensajes").select("id").limit(1);
   if (prueba.error && prueba.error.code === ERROR_TABLA_NO_EXISTE) {
     document.getElementById("mensajes").hidden = true;
+    return;
+  }
+  // Si el servidor no responde no tiene sentido mostrar el formulario:
+  // se explica que pasa y que hacer
+  if (servidorNoResponde(prueba)) {
+    msj.sinConexion.textContent = textoSinServidor();
+    msj.sinConexion.hidden = false;
     return;
   }
 
