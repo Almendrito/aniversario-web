@@ -1,7 +1,7 @@
 # mantener-supabase.yml
 #
 # Que hace:
-#   Cada dos dias le hace unas consultas chicas a la base de datos de
+#   Todos los dias le hace unas consultas chicas a la base de datos de
 #   Supabase. El plan gratis pausa los proyectos con muy poca actividad
 #   durante una semana, y con la base en pausa nadie puede entrar a
 #   Mensajes (ni a Mi Semana ni a Habitos, que usan el mismo proyecto).
@@ -22,8 +22,8 @@ name: Mantener Supabase despierto
 
 on:
   schedule:
-    # minuto 17, hora 12 UTC (9 de la mañana en Chile en verano), cada dos dias
-    - cron: "17 12 */2 * *"
+    # minuto 17, hora 12 UTC (9 de la mañana en Chile en verano), todos los dias
+    - cron: "17 12 * * *"
   workflow_dispatch:
 
 # Permisos minimos: leer el repositorio y volver a activar esta tarea

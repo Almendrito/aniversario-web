@@ -31,7 +31,10 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<!-- Que Google y otros buscadores no muestren esta pagina -->
+<meta name="robots" content="noindex, nofollow, noarchive, noimageindex">
+<meta name="referrer" content="no-referrer">
 <title>Directiva: Ayleen</title>
 <meta name="description" content="Dos robots distintos, una misma neurona">
 <!-- Vista previa al compartir el link (WhatsApp, Instagram, etc.).
@@ -46,8 +49,15 @@
 <meta name="twitter:card" content="summary_large_image">
 <!-- Color de la barra del navegador en el celular -->
 <meta name="theme-color" content="#0b0f1a">
-<!-- Icono de la pestaña: la planta en la bota, dibujada en SVG -->
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 100'%3E%3Cpath d='M40 12 C 40 26 39 34 39 46' stroke='%2358c472' stroke-width='5' fill='none'/%3E%3Cpath d='M40 22 C 32 18 28 12 27 6 C 35 7 40 13 40 22 Z' fill='%2358c472'/%3E%3Cpath d='M40 22 C 48 18 52 12 53 6 C 45 7 40 13 40 22 Z' fill='%234aa861'/%3E%3Cpath d='M24 44 L 56 44 L 53 92 L 27 92 Z' fill='%23a8742f'/%3E%3C/svg%3E">
+<!-- Para instalarla como app en iPhone, iPad y Mac -->
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="img/icono-180.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Nosotros">
+<!-- Icono de la pestaña: dos luces en orbita -->
+<link rel="icon" type="image/png" href="img/icono-192.png">
 <!-- ============ VISTA PREVIA DE OTRO DIA (solo en el PC) ============
      Para ver la pagina como se vera un dia cualquiera, abrela desde el PC
      agregando ?fecha=AAAA-MM-DD al final de la direccion, por ejemplo:
@@ -202,6 +212,30 @@ activarFechaSimulada();
 // antes de la explosion. Por si el script fallara, igual aparece a
 // los 4 segundos (4000 milisegundos).
 document.documentElement.classList.add("cargando");
+
+// La pregunta se hace una sola vez al dia: si hoy ya dijo que si en este
+// aparato, la pantalla de entrada no aparece. En la vista previa se
+// puede volver a preguntar agregando &preguntar=1 a la direccion.
+const CLAVE_RESPUESTA = "aniversario-respondio";
+
+/** Devuelve la fecha de hoy como texto, por ejemplo "2026-12-31". */
+function textoDeHoy() {
+  const hoy = new Date();
+  return hoy.getFullYear() + "-" + (hoy.getMonth() + 1) + "-" + hoy.getDate();
+}
+
+let yaRespondioHoy = false;
+try {
+  yaRespondioHoy = localStorage.getItem(CLAVE_RESPUESTA) === textoDeHoy();
+} catch (error) {
+  // sin localStorage (navegacion privada) se pregunta siempre
+}
+if (new URLSearchParams(location.search).get("preguntar") === "1") {
+  yaRespondioHoy = false;
+}
+if (yaRespondioHoy) {
+  document.documentElement.classList.add("ya-respondio");
+}
 setTimeout(function () {
   document.documentElement.classList.remove("cargando");
 }, 4000);
@@ -1222,6 +1256,9 @@ setTimeout(function () {
      "cargando" la pone un script chico en el <head>) */
   .cargando .intro > :not(.intro-cielo) { opacity: 0; }
 
+  /* Hoy ya respondio: se entra directo */
+  .ya-respondio .intro { display: none; }
+
   /* ---------- Boton de musica ---------- */
   .btn-musica {
     position: fixed;
@@ -1614,6 +1651,7 @@ setTimeout(function () {
     .aparece { opacity: 1; transform: none; }
   }
 </style>
+<link rel="stylesheet" href="css/extras.css">
 </head>
 <body>
 
@@ -1797,8 +1835,8 @@ setTimeout(function () {
       <div class="msj-panel" id="msjLogin" hidden>
         <p class="msj-prompt">&gt; canal cifrado &middot; solo para nosotros dos</p>
         <form class="msj-login" id="msjFormLogin">
-          <input class="msj-campo" id="msjUsuario" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="usuario">
-          <input class="msj-campo" id="msjClave" type="password" autocomplete="current-password" placeholder="contraseña">
+          <input class="msj-campo" id="msjUsuario" aria-label="Usuario" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="usuario">
+          <input class="msj-campo" id="msjClave" aria-label="Contraseña" type="password" autocomplete="current-password" placeholder="contraseña">
           <div class="msj-fila">
             <button class="msj-btn" type="submit" id="msjEntrar">ENTRAR</button>
             <button class="msj-btn secundario" type="button" id="msjCrear">CREAR CUENTA</button>
@@ -1817,7 +1855,7 @@ setTimeout(function () {
               <button class="msj-enlace" type="button" id="msjSalir">SALIR</button>
             </span>
           </div>
-          <textarea class="msj-texto" id="msjNuevo" maxlength="2000" placeholder="Escribe un mensaje..."></textarea>
+          <textarea class="msj-texto" id="msjNuevo" aria-label="Mensaje nuevo" maxlength="2000" placeholder="Escribe un mensaje..."></textarea>
           <div class="msj-fila">
             <button class="msj-btn" type="button" id="msjEnviar">ENVIAR</button>
           </div>
@@ -1858,14 +1896,19 @@ setTimeout(function () {
       <div class="clave-panel" id="clavePanel" hidden>
         <p class="clave-prompt">&gt; archivo protegido &middot; introduce la clave</p>
         <div class="clave-fila">
-          <input type="password" id="claveInput" class="clave-input" maxlength="30" autocomplete="off" placeholder="********">
+          <input type="password" id="claveInput" aria-label="Clave de la carta" class="clave-input" maxlength="30" autocomplete="off" placeholder="********">
           <button class="clave-btn" id="claveBtn">ABRIR</button>
         </div>
         <p class="clave-error" id="claveError"></p>
       </div>
 
       <article class="carta-papel" id="cartaPapel" hidden>
-        <p>(carta retirada del historial)</p>
+        <p class="carta-cabecera">DE: MATEO &middot; PARA: AYLEEN &middot; 14.11.2026</p>
+        <!-- El texto de la carta no esta aqui: viene cifrado en
+             carta.cifrada.json y aparece al escribir la clave. Para
+             cambiarlo: editar privado/carta.html y ejecutar
+             node herramientas/cifrar-carta.mjs "la clave" -->
+        <div id="cartaTexto"></div>
       </article>
 
     </div>
@@ -1891,6 +1934,21 @@ setTimeout(function () {
     <p class="firma">&mdash; Machape</p>
   </section>
 
+  <!-- ============ INSTALAR (la muestra js/app.js en aparatos de Apple) ============ -->
+  <section class="instalar" id="instalar" hidden>
+    <img src="img/icono-180.png" alt="" loading="lazy">
+    <h2>Llévame en tu pantalla de inicio</h2>
+    <ol id="pasosMovil" hidden>
+      <li>Abre esta página en <strong>Safari</strong></li>
+      <li>Toca <strong>Compartir</strong> (el cuadrado con la flecha)</li>
+      <li>Elige <strong>Agregar a inicio</strong></li>
+    </ol>
+    <ol id="pasosMac" hidden>
+      <li>Abre esta página en <strong>Safari</strong></li>
+      <li>En el menú <strong>Archivo</strong>, elige <strong>Agregar al Dock</strong></li>
+    </ol>
+  </section>
+
 </main>
 
 <!-- Visor: muestra una foto en grande, sin recortar. Se abre al tocar
@@ -1913,6 +1971,7 @@ setTimeout(function () {
 </button>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.111.0"></script>
+<script src="js/fiestas.js"></script>
 <script>
 /* ==========================================================
    CONFIGURACION: esto es lo unico que necesitas editar aqui
@@ -1947,9 +2006,8 @@ const VOLUMEN = 0.6;
 // Si lo dejas vacio, la seccion no se muestra.
 const PLAYLIST = "https://open.spotify.com/playlist/4O6IDjuA7uYQWOuWUlyTlZ?si=5b979dd56f894970";
 
-// Clave para abrir la carta del final (no distingue mayusculas)
-// y pista que aparece despues de 3 intentos fallidos.
-const CLAVE = "(retirada)";
+// Pista que aparece despues de 3 intentos fallidos de abrir la carta. La
+// clave no esta escrita en ninguna parte: la carta viene cifrada.
 const PISTA = "Combinación de nuestros números favoritos";
 
 // EDITA AQUI (6/6): el gran dia y los planes de los dias previos.
@@ -3303,7 +3361,17 @@ function aceptarDirectiva(evento) {
     estallido(x, y, 26);
   }
 
-  // Paso 3: desvanecer la entrada y soltar el scroll
+  // Paso 3: recordar que hoy ya respondio
+  try {
+    localStorage.setItem(CLAVE_RESPUESTA, textoDeHoy());
+  } catch (error) {
+    // sin localStorage se vuelve a preguntar la proxima vez
+  }
+  if (fiestaDeHoy && fiestaDeHoy.id === "anio-nuevo") {
+    espectaculoDeFuegos(9, 330);
+  }
+
+  // Paso 4: desvanecer la entrada y soltar el scroll
   setTimeout(function () {
     intro.style.opacity = "0";
     intro.style.pointerEvents = "none";
@@ -3345,28 +3413,100 @@ sobre.addEventListener("keydown", function (evento) {
   }
 });
 
-function probarClave() {
+/**
+ * Convierte texto en base64 a los bytes que representa.
+ */
+function base64ABytes(texto) {
+  const crudo = atob(texto);
+  const bytes = new Uint8Array(crudo.length);
+  for (let i = 0; i < crudo.length; i++) {
+    bytes[i] = crudo.charCodeAt(i);
+  }
+  return bytes;
+}
+
+/**
+ * Intenta descifrar la carta con una clave.
+ *
+ * NOTA (herramienta avanzada): crypto.subtle es el cifrado que trae el
+ * navegador, y solo funciona con async/await. "PBKDF2" muele la clave
+ * millones de veces para que probar muchas sea lento, y "AES-GCM" falla
+ * si la clave no es la correcta: asi se sabe si acerto.
+ *
+ * Parametros:
+ *   clave  lo que se escribio, en minusculas y sin espacios alrededor
+ *
+ * Retorna:
+ *   el texto de la carta, o null si la clave no es la correcta. Lanza un
+ *   error si no se pudo descargar la carta.
+ */
+async function descifrarCarta(clave) {
+  const respuesta = await fetch("carta.cifrada.json");
+  const cifrada = await respuesta.json();
+  const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(clave), "PBKDF2", false, ["deriveKey"]);
+  const llave = await crypto.subtle.deriveKey(
+    { name: "PBKDF2", hash: "SHA-256", salt: base64ABytes(cifrada.sal), iterations: cifrada.iteraciones },
+    base, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
+  try {
+    const bytes = await crypto.subtle.decrypt({ name: "AES-GCM", iv: base64ABytes(cifrada.iv) }, llave, base64ABytes(cifrada.datos));
+    return new TextDecoder().decode(bytes);
+  } catch (error) {
+    return null;
+  }
+}
+
+/** Abre el sobre y despliega la carta ya descifrada. */
+function mostrarCarta(textoDeLaCarta) {
+  cartaAbierta = true;
+  claveError.textContent = "";
+  clavePanel.hidden = true;
+  sobre.classList.add("abierto");
+  // innerHTML es seguro aqui: solo se llega con el texto que cifro Mateo
+  document.getElementById("cartaTexto").innerHTML = textoDeLaCarta;
+  const caja = sobre.getBoundingClientRect();
+  estallido(caja.left + caja.width / 2, caja.top + caja.height / 3, 22);
+  setTimeout(function () {
+    cartaPapel.hidden = false;
+    requestAnimationFrame(function () { cartaPapel.classList.add("desplegada"); });
+    cartaPapel.scrollIntoView({ behavior: "smooth", block: "center" });
+  }, 650);
+}
+
+/** Revisa la clave escrita: abre la carta o avisa que no era esa. */
+async function probarClave() {
+  // Paso 1: evitar dos intentos a la vez y mostrar que esta trabajando
   const intento = claveInput.value.trim().toLowerCase();
-  if (intento === CLAVE.toLowerCase()) {
-    cartaAbierta = true;
-    claveError.textContent = "";
-    clavePanel.hidden = true;
-    sobre.classList.add("abierto");
-    const r = sobre.getBoundingClientRect();
-    estallido(r.left + r.width / 2, r.top + r.height / 3, 22);
-    setTimeout(() => {
-      cartaPapel.hidden = false;
-      requestAnimationFrame(() => cartaPapel.classList.add("desplegada"));
-      cartaPapel.scrollIntoView({ behavior: "smooth", block: "center" });
-    }, 650);
-  } else {
-    intentosClave++;
-    claveInput.value = "";
-    claveInput.classList.remove("tiembla");
-    void claveInput.offsetWidth; // reinicia la animacion de temblor
-    claveInput.classList.add("tiembla");
-    claveError.textContent = "> clave incorrecta" +
-      (intentosClave >= 3 && PISTA ? " · " + PISTA : "");
+  if (!intento || claveBtn.disabled) {
+    return;
+  }
+  claveBtn.disabled = true;
+  claveError.textContent = "> descifrando...";
+
+  // Paso 2: descifrar
+  let carta = null;
+  try {
+    carta = await descifrarCarta(intento);
+  } catch (error) {
+    claveError.textContent = "> no se pudo traer la carta: revisa tu conexión";
+    claveBtn.disabled = false;
+    return;
+  }
+  claveBtn.disabled = false;
+  if (carta !== null) {
+    mostrarCarta(carta);
+    return;
+  }
+
+  // Paso 3: clave equivocada; desde el tercer intento se da la pista
+  const INTENTOS_ANTES_DE_LA_PISTA = 3;
+  intentosClave++;
+  claveInput.value = "";
+  claveInput.classList.remove("tiembla");
+  void claveInput.offsetWidth; // reinicia la animacion de temblor
+  claveInput.classList.add("tiembla");
+  claveError.textContent = "> clave incorrecta";
+  if (intentosClave >= INTENTOS_ANTES_DE_LA_PISTA && PISTA) {
+    claveError.textContent = "> clave incorrecta · " + PISTA;
   }
 }
 
@@ -3699,7 +3839,12 @@ async function iniciarMensajes() {
   // Paso 3: si la tabla no existe, esconder la seccion entera. Con la
   // tabla creada, esta consulta sin sesion da "permiso denegado", que
   // es lo esperado y deja la seccion visible.
+  // Si el servidor no contesta, la libreria reintenta varios segundos:
+  // mientras tanto se avisa, para que la seccion no quede vacia.
+  msj.sinConexion.textContent = "> conectando con el canal...";
+  msj.sinConexion.hidden = false;
   const prueba = await sb.from("aniversario_mensajes").select("id").limit(1);
+  msj.sinConexion.hidden = true;
   if (prueba.error && prueba.error.code === ERROR_TABLA_NO_EXISTE) {
     document.getElementById("mensajes").hidden = true;
     return;
@@ -3761,14 +3906,28 @@ const seccionPrevia = document.getElementById("previa");
 // La pregunta de entrada se renueva todos los dias; el gran dia
 // tiene su propia pregunta
 const nombreDia = ahoraCarga.toLocaleDateString("es-CL", { weekday: "long" });
-const esElDiaExacto = claveFecha(ahoraCarga) === claveFecha(FECHA_EVENTO);
-document.querySelector(".intro-pregunta").textContent =
-  esElDiaExacto && PREGUNTA_GRAN_DIA ? PREGUNTA_GRAN_DIA :
-  "¿Quieres pasar este " + nombreDia + " conmigo?";
+// El aniversario se repite todos los años, desde FECHA_EVENTO
+const esElDiaExacto = esGranDia &&
+  ahoraCarga.getDate() === FECHA_EVENTO.getDate() &&
+  ahoraCarga.getMonth() === FECHA_EVENTO.getMonth();
+let preguntaDeHoy = "¿Quieres pasar este " + nombreDia + " conmigo?";
+if (esElDiaExacto && PREGUNTA_GRAN_DIA) {
+  preguntaDeHoy = PREGUNTA_GRAN_DIA;
+} else if (fiestaDeHoy && fiestaDeHoy.pregunta) {
+  // en una fiesta, la pregunta y la consolita las pone js/fiestas.js
+  preguntaDeHoy = fiestaDeHoy.pregunta;
+  introConsola.textContent = fiestaDeHoy.consola;
+}
+document.querySelector(".intro-pregunta").textContent = preguntaDeHoy;
 
 // El dia exacto del aniversario la entrada parte con una explosion
-if (esElDiaExacto) {
+if (esElDiaExacto && !yaRespondioHoy) {
   prepararEntradaDelGranDia();
+}
+// Si hoy ya respondio, no hay entrada: se quita y se suelta el scroll
+if (yaRespondioHoy) {
+  intro.remove();
+  document.body.style.overflow = "";
 }
 // Ya se decidio como parte la entrada: la pregunta puede aparecer (el
 // gran dia sigue escondida hasta que termine la explosion)
@@ -3820,6 +3979,7 @@ if (esGranDia) {
   setInterval(cuentaRegresiva, 1000);
 }
 </script>
+<script src="js/app.js"></script>
 
 </body>
 </html>

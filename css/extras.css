@@ -1,0 +1,167 @@
+/* extras.css
+   Aspecto de lo que vive fuera de index.html: fiestas (js/fiestas.js),
+   menu flotante e instalacion (js/app.js). Usa los colores de :root. */
+
+/* ---------- Fiestas ---------- */
+.fiesta-lienzo {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  /* sobre la pagina y la pantalla de entrada, bajo el visor de fotos */
+  z-index: 25;
+  pointer-events: none;
+}
+
+.fiesta-guirnalda {
+  position: absolute !important;
+  top: env(safe-area-inset-top, 0px);
+  left: 0;
+  right: 0;
+  height: 90px;
+  pointer-events: none;
+}
+
+.fiesta-guirnalda svg { width: 100%; height: 100%; display: block; }
+
+.foco { animation: encender 2.4s ease-in-out infinite; }
+
+@keyframes encender {
+  0%, 100% { opacity: 1; }
+  50%      { opacity: 0.35; }
+}
+
+.fiesta { text-align: center; }
+.fiesta .titulo-seccion { color: var(--fiesta); }
+
+.fiesta-mensaje {
+  max-width: 520px;
+  margin: 0 auto 2.4rem;
+  font-size: clamp(1.02rem, 3vw, 1.2rem);
+  line-height: 1.75;
+}
+
+.fiesta-cuenta { margin-bottom: 2.2rem; }
+
+.fiesta-boton {
+  font: 700 1rem 'Space Grotesk', sans-serif;
+  color: #0b0f1a;
+  background: var(--fiesta);
+  border: none;
+  border-radius: 12px;
+  padding: 0.95rem 1.8rem;
+  cursor: pointer;
+}
+
+.uvas { margin-top: 3.4rem; }
+.uvas-titulo { font-weight: 600; font-size: 1.2rem; margin-bottom: 1.3rem; }
+.racimo-fila { display: flex; justify-content: center; margin-bottom: -5px; }
+
+.uva {
+  width: 52px;
+  height: 52px;
+  margin: 0 -1px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  cursor: pointer;
+  background: radial-gradient(circle at 34% 28%, #f3ffc9 0%, #b6dd62 34%, #6f9c2c 100%);
+  box-shadow: inset -4px -6px 10px rgba(20, 45, 5, 0.45);
+  transition: transform 0.35s ease, opacity 0.35s ease;
+}
+
+.uva:disabled { transform: scale(0.2); opacity: 0; cursor: default; }
+
+.uvas-deseo {
+  margin-top: 1.5rem;
+  min-height: 1.6em;
+  color: var(--texto-suave);
+}
+
+/* ---------- Menu flotante ---------- */
+.menu-flotante {
+  position: fixed;
+  left: calc(1.4rem + env(safe-area-inset-left, 0px));
+  bottom: calc(1.4rem + env(safe-area-inset-bottom, 0px));
+  z-index: 7;
+}
+
+.menu-boton {
+  height: 56px;
+  padding: 0 1.3rem;
+  border-radius: 28px;
+  border: 1px solid var(--borde);
+  background: var(--espacio-2);
+  color: var(--texto);
+  font: 600 0.95rem 'Space Grotesk', sans-serif;
+  cursor: pointer;
+}
+
+.menu-lista {
+  position: absolute;
+  left: 0;
+  bottom: 66px;
+  min-width: 210px;
+  padding: 0.5rem;
+  border-radius: 16px;
+  border: 1px solid var(--borde);
+  background: var(--espacio-2);
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.5);
+}
+
+.menu-lista[hidden] { display: none; }
+
+.menu-lista a {
+  display: block;
+  padding: 0.75rem 0.9rem;
+  border-radius: 10px;
+  color: var(--texto);
+  text-decoration: none;
+}
+
+.menu-lista a:hover { background: rgba(255, 255, 255, 0.07); }
+
+/* ---------- Instalar en el celular ---------- */
+.instalar { text-align: center; padding-top: 1rem; }
+.instalar[hidden] { display: none; }
+.instalar img { width: 76px; height: 76px; border-radius: 18px; margin-bottom: 1.1rem; }
+.instalar h2 { font-size: 1.25rem; margin-bottom: 0.9rem; }
+
+.instalar ol {
+  display: inline-block;
+  text-align: left;
+  padding-left: 1.3rem;
+  line-height: 1.95;
+  color: var(--texto-suave);
+}
+
+.instalar strong { color: var(--texto); }
+
+/* ---------- Pantallas con muesca (iPhone) ---------- */
+.btn-musica {
+  bottom: calc(1.4rem + env(safe-area-inset-bottom, 0px)) !important;
+  right: calc(1.4rem + env(safe-area-inset-right, 0px)) !important;
+}
+
+.visor-cerrar { top: calc(1rem + env(safe-area-inset-top, 0px)) !important; }
+
+/* ---------- Galeria que se desliza en el celular ---------- */
+@media (max-width: 640px) {
+  .galeria {
+    display: flex !important;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    margin: 0 -1.5rem !important;
+    padding: 0 1.5rem 0.6rem;
+    scrollbar-width: none;
+  }
+
+  .galeria::-webkit-scrollbar { display: none; }
+
+  /* 78%: se asoma la foto siguiente, para que se note que hay mas */
+  .galeria .archivo { flex: 0 0 78%; scroll-snap-align: center; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .foco { animation: none; }
+}
