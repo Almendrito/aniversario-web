@@ -60,7 +60,14 @@ jobs:
             sleep 5
           done
 
-          # Paso 3: si ninguna resulto, fallar para que GitHub avise
+          # Paso 3: el latido, una escritura chica. Existe solo despues de
+          # ejecutar supabase/latido.sql; mientras tanto da 404 y se sigue.
+          LATIDO=$(curl --silent --max-time 30 --output /dev/null --write-out '%{http_code}' \
+            --request POST --header "apikey: $CLAVE" --header "Content-Type: application/json" \
+            --data '{}' "$DIRECCION/rest/v1/rpc/aniversario_latir" || true)
+          echo "latido: codigo $LATIDO"
+
+          # Paso 4: si ninguna consulta resulto, fallar para que GitHub avise
           if [ "$CORRECTAS" = "0" ]; then
             echo "::error::Supabase no responde. Revisa si el proyecto esta en pausa en supabase.com/dashboard"
             exit 1
