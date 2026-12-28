@@ -18,11 +18,53 @@
   top: env(safe-area-inset-top, 0px);
   left: 0;
   right: 0;
-  height: 90px;
+  overflow: hidden;
   pointer-events: none;
 }
 
-.fiesta-guirnalda svg { width: 100%; height: 100%; display: block; }
+/* El dibujo tiene 5 ondas. El alto sale solo de la proporcion del dibujo,
+   asi las luces nunca se cortan por abajo. El ancho se elige para que
+   siempre se vean ondas completas y no quede un foco partido en el borde:
+   5 ondas en computador, 3 en tablet (5/3 = 166.67%) y 2 en celular
+   (5/2 = 250%). */
+.fiesta-guirnalda svg { width: 100%; height: auto; display: block; }
+
+/* Hasta donde bajan las luces, en % del ancho de la pantalla (vw): el
+   punto mas bajo del dibujo es 71 de 1000 de su ancho, mas un margen. */
+.hay-fiesta { --alto-luces: 7.5vw; }
+
+@media (max-width: 1000px) {
+  .fiesta-guirnalda svg { width: 166.67%; }
+  .hay-fiesta { --alto-luces: 12.5vw; }
+}
+
+@media (max-width: 560px) {
+  .fiesta-guirnalda svg { width: 250%; }
+  .hay-fiesta { --alto-luces: 18.7vw; }
+}
+
+/* En pantallas de poca altura (notebook, celular acostado) el texto queda
+   pegado arriba y taparia las luces: se le deja ese espacio libre. */
+@media (max-height: 820px) {
+  .hay-fiesta .hero,
+  .hay-fiesta .intro {
+    padding-top: calc(var(--alto-luces) + 1rem + env(safe-area-inset-top, 0px));
+  }
+
+  /* se junta la etiqueta con los robots para compensar, y se deja aire
+     abajo para que "BAJAR" no toque el texto */
+  .hay-fiesta .hero { padding-bottom: 4.4rem; }
+  .hay-fiesta .hero .chip { margin-bottom: 1.2rem; }
+}
+
+/* Celular acostado: guirnalda pequena (5 ondas) y la pregunta sin su
+   etiqueta de arriba, para que los botones quepan en la pantalla. */
+@media (max-height: 480px) {
+  .hay-fiesta { --alto-luces: 7.5vw; }
+  .fiesta-guirnalda svg { width: 100%; }
+  .hay-fiesta .intro { padding-bottom: 1rem; }
+  .hay-fiesta .intro .chip { display: none; }
+}
 
 .foco { animation: encender 2.4s ease-in-out infinite; }
 

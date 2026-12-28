@@ -388,7 +388,7 @@ function crearGuirnalda() {
   const caja = document.createElement("div");
   caja.className = "fiesta-guirnalda";
   caja.setAttribute("aria-hidden", "true");
-  caja.innerHTML = '<svg viewBox="0 0 ' + ANCHO + ' 90" preserveAspectRatio="xMidYMin slice">' +
+  caja.innerHTML = '<svg viewBox="0 0 ' + ANCHO + ' 90">' +
     '<path d="' + cable + '" fill="none" stroke="#56617a" stroke-width="2"/>' + colgantes + "</svg>";
   return caja;
 }
